@@ -6,9 +6,15 @@
 #include <windows.h>
 #endif
 
+#ifdef __APPLE__
+#include <GLUT/glut.h>
+#include <OpenGL/glu.h>
+#include <OpenGL/gl.h>
+#else
 #include <GL/glut.h>
 #include <GL/glu.h>
 #include <GL/gl.h>
+#endif
 
 #include <iostream>
 #include <cmath>
@@ -60,6 +66,9 @@ void init(void){
 	args: int w, h - Width and height of the window.
 */
 void reshape(int w, int h){
+	if (h == 0) {
+		h = 1;
+	}
 	glViewport(0, 0, (GLsizei) w, (GLsizei) h);
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
@@ -207,7 +216,7 @@ int drawPerson(){
 	    glEnd();
 	}
 	// Draw arms.
-	float armAngle;
+	float armAngle = 0.0;
 	if (legState == 0)
 		armAngle = 0.0;
 	else if(legState==1 || legState==2 || legState==3)
@@ -467,12 +476,6 @@ void changeDirection() {
          int x, y - coordinates of mouse.
 */
 void handleKeystroke(int key, int x, int y) {
-    const GLfloat increment = PI/100.0;
-	
-    // Rotate the direction of walking.
-	float tmp;
-	tmp = sqrt(pow(camerax, 2) + pow(cameraz, 2));
-	
 	// Toggle between stick person or 3D-person.
 	if (key == GLUT_KEY_F1){
 		threeDmode = !threeDmode;
@@ -543,7 +546,7 @@ int main(int argc, char **argv){
 
     // glut
     glutInit(&argc, argv);
-    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB);
+    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
     glutInitWindowSize(xresol, yresol);
     glutInitWindowPosition(100, 100);
     glutCreateWindow("Walking Animation");
